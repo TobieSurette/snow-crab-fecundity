@@ -26,7 +26,8 @@ box(col = "grey50")
 dev.off()
 
 # Fecundity by shell condition versus CW:
-png(file = "figures/fecundity by shell condition.png", units = "in", width = 7, height = 7, res = 500)
+png(file = "figures/fecundity by shell condition.png", 
+    units = "in", width = 7, height = 7, res = 600)
 plot(log(c(40, 100)), log(c(5000, 150000)), col = "grey", 
      xlim = log(c(40, 100)), ylim = log(c(6000, 150000)), xlab = "", ylab = "", 
      xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", type = "n")
@@ -55,7 +56,8 @@ box(col = "grey50")
 dev.off()
 
 # Side-view of fecundity data along a reference line:
-png(file = "figures/Data residuals by shell condition.png", units = "in", width = 7, height = 5.5, res = 500)
+png(file = "figures/Data residuals by shell condition.png", 
+    units = "in", width = 7, height = 5.5, res = 600)
 r <- log(x$fecundity) - 3 * log(x$carapace.width) + 1.73
 t <- table(round(r*50)/50, x$shell.condition)
 plot(c(-1.5, 0.6), c(0, 0.04), type = "n", xlab = "", ylab = "", xaxs = "i", yaxs = "i", xaxt = "n")

@@ -29,7 +29,7 @@ mat[is.na(mat)] <- (apply(M, 2, mean) > 0.5) + 1
 # Multiparous loss scatterplot:
 png(file = "figures/Multiparous loss plot.png", units = "in", width = 7, height = 7, res = 500)
 plot(log(c(40, 100)), log(c(5000, 150000)), col = "grey", 
-     xlim = log(c(40, 100)), ylim = log(c(6000, 150000)), xlab = "", ylab = "", 
+     xlim = log(c(40, 100)), ylim = log(c(5000, 150000)), xlab = "", ylab = "", 
      xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", type = "n")
 xscale <- seq(40, 100, by = 10)
 axis(1, at = log(xscale), labels = xscale)
@@ -39,20 +39,77 @@ vline(log(xscale), lty = "dashed", lwd = 0.5, col = "grey70")
 hline(log(yscale), lty = "dashed", lwd = 0.5, col = "grey70")
 
 ix <- which(mat == 2 & (apply(L, 2, mean) < 0.5) & (apply(Z, 2, mean) < 0.5))
-points(log(x$carapace.width)[ix], log(x$fecundity)[ix], pch = 21, cex = 0.3, bg = fade("red"), col = NA) 
+points(log(x$carapace.width)[ix], log(x$fecundity)[ix], pch = 21, cex = 0.3, bg = fade("red", 0.25), col = NA) 
 
 ix <- which(mat == 2 & (apply(L, 2, mean) > 0.5) & (apply(Z, 2, mean) < 0.5))
-points(log(x$carapace.width)[ix], log(x$fecundity)[ix], pch = 22, cex = 0.5, bg = fade("red4"), col = NA) 
+points(log(x$carapace.width)[ix], log(x$fecundity)[ix], pch = 22, cex = 0.45, bg = fade("red4", 0.4), col = NA) 
 
 mtext("Carapace width (mm)", 1, 2.5, cex = 1.25, font = 2)     
 mtext("Fecundity (x1000 eggs)", 2, 2.75, cex = 1.25, font = 2)     
 
 legend("topleft", 
        legend = c("Multiparous - full clutch", "Multiparous - reduced clutch"),
-       pch = c(21, 22), col = NA, pt.cex = 2, 
+       pch = c(21, 22), col = NA, pt.cex = 1.5, 
        box.lwd = 0.5, box.col = "grey50", 
        pt.bg = c(fade("red"), fade("red4")))
 
+box(col = "grey50")
+dev.off()
+
+# Multiparous loss scatterplot - 2 panel:
+png(file = "figures/Multiparous loss plot - 2 panel.png", 
+    units = "in", width = 7, height = 9, res = 500)
+m <- rbind(0, cbind(0, kronecker(c(1,1,2), matrix(1, nrow = 5, ncol = 5)), 0), 0, 0)
+layout(m)
+par(mar = c(0,0,0,0))
+plot(log(c(40, 90)), log(c(5000, 150000)), col = "grey", 
+     xlim = log(c(40, 90)), ylim = log(c(5000, 150000)), xlab = "", ylab = "", 
+     xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", type = "n")
+
+yscale <- seq(10000, 150000, by = 10000)
+axis(2, at = log(yscale), labels = yscale / 1000)
+vline(log(xscale), lty = "dashed", lwd = 0.5, col = "grey70")
+hline(log(yscale), lty = "dashed", lwd = 0.5, col = "grey70")
+ix <- which(mat == 2 & (apply(L, 2, mean) < 0.5) & (apply(Z, 2, mean) < 0.5))
+points(log(x$carapace.width)[ix], log(x$fecundity)[ix], pch = 21, cex = 0.4, bg = fade("red", 0.25), col = NA) 
+ix <- which(mat == 2 & (apply(L, 2, mean) > 0.5) & (apply(Z, 2, mean) < 0.5))
+points(log(x$carapace.width)[ix], log(x$fecundity)[ix], pch = 22, cex = 0.55, bg = fade("red4", 0.4), col = NA) 
+mtext("Fecundity (x1000 eggs)", 2, 2.75, cex = 1.2, font = 2)     
+
+# Add reference line:
+abline(mean(log.alpha$multiparous), mean(beta$multiparous)) 
+text(paste0("ln(y) = ", round(mean(log.alpha$multiparous), 4), " + ", round(mean(beta$multiparous), 4), " ln(x)"))
+legend("topleft", 
+       legend = c("Multiparous - full clutch", "Multiparous - reduced clutch"),
+       pch = c(21, 22), col = NA, pt.cex = 1.5, 
+       box.lwd = 0.5, box.col = "grey50", cex = 1.5,
+       pt.bg = c(fade("red"), fade("red4")))
+
+box(col = "grey50")
+
+# Proportions of egg loss by size:
+ix <- which((mat == 2) & (apply(Z, 2, mean) < 0.5))
+tmp <- aggregate(list(n = (apply(L, 2, mean)[ix] < 0.5)), 
+                 by = list(cw = round(x$carapace.width[ix])), length)   
+tmp$k <- aggregate(list(k = (apply(L[, ix], 2, mean) > 0.5)), 
+                   by = list(cw = round(x$carapace.width[ix])), sum)$k   
+tmp$p <- tmp$k / tmp$n
+plot(log(c(40, 90)), c(0, 1), xlim = log(c(40, 90)), ylim = c(0,1), xlab = "", ylab = "", 
+     xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", type = "n")
+
+vline(log(xscale), lty = "dashed", lwd = 0.5, col = "grey70")
+hline(seq(0, 1, by = 0.2), lty = "dashed", lwd = 0.5, col = "grey70")
+
+for (i in 1:nrow(tmp)){
+   xx <- c(tmp$cw[i]-0.5, tmp$cw[i]+0.5, tmp$cw[i]+0.5, tmp$cw[i]-0.5)
+   yy <- c(0, 0, tmp$p[i], tmp$p[i])
+   polygon(log(xx), yy, col = "grey75", lwd = 0.5, border = "grey40")
+}
+xscale <- seq(40, 100, by = 10)
+axis(1, at = log(xscale), labels = xscale)
+axis(2, at = seq(0, 1, by = 0.2))
+mtext("Carapace width (mm)", 1, 2.5, cex = 1.2, font = 2) 
+mtext("Egg Loss Probability", 2, 2.75, cex = 1.2, font = 2)    
 box(col = "grey50")
 dev.off()
 
